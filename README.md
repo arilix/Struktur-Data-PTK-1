@@ -10,6 +10,7 @@ Modul praktikum **Algoritma dan Struktur Data** menggunakan bahasa C++.
 | 2 | Array, Struktur, Pointer, Fungsi dan Prosedur | [Markdown](Praktikum-02/Modul-Praktikum-02.md) · [PDF](Praktikum-02/Modul-Praktikum-02.pdf) · [Kode](Praktikum-02/) |
 | 3 | ADT Stack menggunakan Tabel | [Markdown](Praktikum-03/Modul-Praktikum-03.md) · [PDF](Praktikum-03/Modul-Praktikum-03.pdf) · [Kode](Praktikum-03/) |
 | 4 | Queue menggunakan Array | [Markdown](Praktikum-04/Modul-Praktikum-04.md) · [PDF](Praktikum-04/Modul-Praktikum-04.pdf) · [Kode](Praktikum-04/) |
+| 5 | Konsep List Linear | [Markdown](Praktikum-05/Modul-Praktikum-05.md) · [PDF](Praktikum-05/Modul-Praktikum-05.pdf) · [Kode](Praktikum-05/) |
 
 ## Format Laporan Praktikum
 
@@ -25,6 +26,7 @@ Praktikum-01/
 Praktikum-02/                # modul, PDF, dan kode Praktikum 2
 Praktikum-03/                # modul, PDF, dan kode Praktikum 3
 Praktikum-04/                # modul, PDF, dan kode Praktikum 4
+Praktikum-05/                # modul, PDF, dan kode Praktikum 5
 Format-Laprak/
 ├── Format-Laporan-Praktikum.docx  # sampul dan ketentuan laporan (dapat diedit)
 └── Format-Laporan-Praktikum.pdf   # pratinjau
