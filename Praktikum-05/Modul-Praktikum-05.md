@@ -75,6 +75,90 @@ Algoritma
 
 > Pemeriksaan `P ≠ Null` pada kondisi `while` harus ditulis **lebih dulu** agar `info(P)` tidak diakses saat `P` adalah `Null`.
 
+### d. Ilustrasi operasi insert dan delete
+
+Notasi `[10|*]` adalah satu simpul: `10` adalah `info`, `*` adalah penunjuk `next`.
+
+**insertFirst(list, p)  —  menyisipkan node p di awal list**
+
+```text
+Sebelum:   first --> [10|*]--> [20|*]--> NULL
+           p     --> [ 5|*]
+
+Langkah:   1. p->next = list.first        (p menunjuk node pertama lama)
+           2. list.first = p              (first berpindah ke p)
+
+Sesudah:   first --> [ 5|*]--> [10|*]--> [20|*]--> NULL
+```
+
+**insertLast(list, p)  —  menyisipkan node p di akhir list**
+
+```text
+Sebelum:   first --> [10|*]--> [20|*]--> NULL
+           p     --> [30|*]
+
+Langkah:   1. q = list.first
+           2. selama q->next != NULL:  q = q->next     (cari node terakhir)
+           3. q->next = p                              (sambungkan p)
+
+Sesudah:   first --> [10|*]--> [20|*]--> [30|*]--> NULL
+```
+
+**insertAfter(list, p, cari)  —  menyisipkan p setelah node bernilai cari (cari = 10)**
+
+```text
+Sebelum:   first --> [10|*]--> [30|*]--> NULL
+           p     --> [20|*]
+
+Langkah:   1. q = searching(list, cari)    (q menunjuk node 10)
+           2. p->next = q->next            (p menunjuk node 30)
+           3. q->next = p                  (node 10 menunjuk p)
+
+Sesudah:   first --> [10|*]--> [20|*]--> [30|*]--> NULL
+
+Urutan 2 lalu 3 tidak boleh terbalik. Jika q->next diubah lebih dulu,
+alamat node 30 hilang dan sisa list tidak dapat dijangkau lagi.
+```
+
+**deleteFirst(list)  —  menghapus node pertama**
+
+```text
+Sebelum:   first --> [10|*]--> [20|*]--> [30|*]--> NULL
+
+Langkah:   1. temp = list.first            (simpan alamat node 10)
+           2. list.first = temp->next      (first pindah ke node 20)
+           3. delete temp                  (bebaskan memori node 10)
+
+Sesudah:   first --> [20|*]--> [30|*]--> NULL
+```
+
+**deleteLast(list)  —  menghapus node terakhir**
+
+```text
+Sebelum:   first --> [10|*]--> [20|*]--> [30|*]--> NULL
+
+Langkah:   1. prec = list.first
+           2. selama prec->next->next != NULL:  prec = prec->next
+              (prec berhenti di node 20, sebelum node terakhir)
+           3. delete prec->next            (bebaskan node 30)
+           4. prec->next = NULL            (node 20 menjadi ujung list)
+
+Sesudah:   first --> [10|*]--> [20|*]--> NULL
+```
+
+**deleteAfter(list, cari)  —  menghapus node bernilai cari (cari = 20)**
+
+```text
+Sebelum:   first --> [10|*]--> [20|*]--> [30|*]--> NULL
+
+Langkah:   1. prec = node sebelum node 20  (prec menunjuk node 10)
+           2. temp = prec->next            (temp menunjuk node 20)
+           3. prec->next = temp->next      (node 10 melompati node 20)
+           4. delete temp                  (bebaskan node 20)
+
+Sesudah:   first --> [10|*]--> [30|*]--> NULL
+```
+
 ## 5.3 Pelaksanaan Praktikum
 
 ### a. Header (`linkList.h`)

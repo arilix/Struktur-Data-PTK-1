@@ -41,6 +41,20 @@ Stack dapat diimplementasikan dengan **tabel (array)** atau **linked list**. Pra
 | `isEmpty` | memeriksa apakah stack kosong |
 | `isFull` | memeriksa apakah stack penuh |
 
+**Ilustrasi LIFO** (tabel berukuran 4; `top = -1` berarti kosong). Data yang terakhir masuk (C) adalah yang pertama keluar:
+
+```text
+indeks  kosong     push(A)    push(B)    push(C)    pop()      pop()      
+  3     [   ]      [   ]      [   ]      [   ]      [   ]      [   ]
+  2     [   ]      [   ]      [   ]      [ C ] top  [   ]      [   ]
+  1     [   ]      [   ]      [ B ] top  [ B ]      [ B ] top  [   ]
+  0     [   ]      [ A ] top  [ A ]      [ A ]      [ A ]      [ A ] top
+top  =  -1         0          1          2          1          0          
+keluar  -          -          -          -          C          B          
+```
+
+Pada `pop`, hanya `top` yang turun. Isi sel lama tidak dihapus dan akan ditimpa oleh `push` berikutnya.
+
 ### c. Aplikasi stack
 
 - **Evaluasi ekspresi matematika** — menyimpan operan dan operator.

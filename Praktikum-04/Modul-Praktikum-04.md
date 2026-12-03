@@ -39,6 +39,65 @@ Operasi pada queue:
 Ketiga alternatif hanya berbeda pada `isFull`, `enQueue`, dan `deQueue`. Pada seluruh alternatif, queue kosong
 ditandai `head = -1` dan `tail = -1`.
 
+### c. Ilustrasi
+
+Queue bersifat **FIFO**: elemen yang pertama masuk adalah yang pertama keluar.
+
+```text
+ enQueue --> [ 30 ] [ 20 ] [ 10 ] --> deQueue
+               ^             ^
+             Tail           Head
+        (terakhir masuk)  (pertama masuk,
+                           pertama keluar)
+```
+
+Berikut urutan operasi yang sama pada tabel berukuran 5 (`maxqueue = 5` hanya untuk ilustrasi; kode praktikum memakai 10). Sel kosong `[  ]` berarti tidak dipakai. Urutan operasi: `enQueue` 10, 20, 30, 40, 50, lalu `deQueue` dua kali, lalu `enQueue(60)`.
+
+**Alternatif 1** — `Head` selalu 0, `deQueue` menggeser elemen ke depan:
+
+```text
+operasi       ar[0] ar[1] ar[2] ar[3] ar[4]  head  tail
+awal          [  ]  [  ]  [  ]  [  ]  [  ]    -1    -1
+enQueue(10)   [10]  [  ]  [  ]  [  ]  [  ]     0     0
+enQueue(20)   [10]  [20]  [  ]  [  ]  [  ]     0     1
+enQueue(30)   [10]  [20]  [30]  [  ]  [  ]     0     2
+enQueue(40)   [10]  [20]  [30]  [40]  [  ]     0     3
+enQueue(50)   [10]  [20]  [30]  [40]  [50]     0     4
+deQueue()     [20]  [30]  [40]  [50]  [  ]     0     3
+deQueue()     [30]  [40]  [50]  [  ]  [  ]     0     2
+enQueue(60)   [30]  [40]  [50]  [60]  [  ]     0     3
+```
+
+**Alternatif 2** — `Head` bergerak; elemen digeser hanya saat `enQueue(60)` karena `Tail` sudah di ujung tabel:
+
+```text
+operasi       ar[0] ar[1] ar[2] ar[3] ar[4]  head  tail
+awal          [  ]  [  ]  [  ]  [  ]  [  ]    -1    -1
+enQueue(10)   [10]  [  ]  [  ]  [  ]  [  ]     0     0
+enQueue(20)   [10]  [20]  [  ]  [  ]  [  ]     0     1
+enQueue(30)   [10]  [20]  [30]  [  ]  [  ]     0     2
+enQueue(40)   [10]  [20]  [30]  [40]  [  ]     0     3
+enQueue(50)   [10]  [20]  [30]  [40]  [50]     0     4
+deQueue()     [  ]  [20]  [30]  [40]  [50]     1     4
+deQueue()     [  ]  [  ]  [30]  [40]  [50]     2     4
+enQueue(60)   [30]  [40]  [50]  [60]  [  ]     0     3
+```
+
+**Alternatif 3** — circular; `Tail` kembali ke indeks 0 sehingga tidak ada pergeseran:
+
+```text
+operasi       ar[0] ar[1] ar[2] ar[3] ar[4]  head  tail
+awal          [  ]  [  ]  [  ]  [  ]  [  ]    -1    -1
+enQueue(10)   [10]  [  ]  [  ]  [  ]  [  ]     0     0
+enQueue(20)   [10]  [20]  [  ]  [  ]  [  ]     0     1
+enQueue(30)   [10]  [20]  [30]  [  ]  [  ]     0     2
+enQueue(40)   [10]  [20]  [30]  [40]  [  ]     0     3
+enQueue(50)   [10]  [20]  [30]  [40]  [50]     0     4
+deQueue()     [  ]  [20]  [30]  [40]  [50]     1     4
+deQueue()     [  ]  [  ]  [30]  [40]  [50]     2     4
+enQueue(60)   [60]  [  ]  [30]  [40]  [50]     2     0
+```
+
 ## 4.3 Pelaksanaan Praktikum
 
 ### a. File header (`queue.h`) — dipakai oleh ketiga alternatif
