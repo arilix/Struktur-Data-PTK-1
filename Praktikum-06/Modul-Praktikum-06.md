@@ -1,0 +1,476 @@
+<p align="right"><b>Laboratorium Teknik Komputer</b></p>
+
+# Praktikum 6 — Variasi List Linear: Double Linked List
+
+## 6.1 Tujuan Praktikum
+
+- Memahami konsep struktur data *Double Linked List*.
+- Memahami konsep operasi-operasi dasar pada *Double Linked List*.
+- Membuat program dengan menggunakan *Double Linked List*.
+
+## 6.2 Teori Singkat
+
+**Double linked list** (daftar berantai ganda) adalah struktur data linear yang terdiri dari simpul-simpul yang
+terhubung melalui **dua pointer**: `prev` (ke simpul sebelumnya) dan `next` (ke simpul berikutnya). Karena itu list
+dapat ditelusuri **maju dan mundur**. List juga menyimpan dua penunjuk: `first` dan `last`.
+
+```text
+ first                                                   last
+   │                                                       │
+   ▼                                                       ▼
+NULL ◄─ prev│info│next ◄──► prev│info│next ◄──► prev│info│next ─► NULL
+```
+
+### Tipe dan primitif (notasi algoritmik)
+
+```text
+Type infotype : integer
+Type address  : pointer to elmlist
+Type elmlist  : < info : infotype, prev : address, next : address >
+Type List     : < first : address, last : address >
+L : List
+P : address
+```
+
+**Pembuatan list baru**
+
+```text
+Procedure CreateList(I/O L : List)
+Algoritma
+    first(L) ← NULL
+    last(L)  ← NULL
+```
+
+**Pembuatan elemen baru**
+
+```text
+Function CreateElm(x : infotype) → address
+Kamus Lokal
+    P : address
+Algoritma
+    Allocate(P)
+    next(P) ← NULL
+    prev(P) ← NULL
+    info(P) ← x
+    → P
+```
+
+**Insert First**
+
+```text
+Procedure insertFirst(I/O L : List, I P : address)
+Algoritma
+    if (first(L) = Null) and (last(L) = Null) then
+        first(L) ← P
+        last(L)  ← P
+    else
+        next(P)        ← first(L)
+        prev(first(L)) ← P
+        first(L)       ← P
+    { endif }
+```
+
+**Insert Last**
+
+```text
+Procedure insertLast(I/O L : List, I P : address)
+Algoritma
+    if (first(L) = Null) and (last(L) = Null) then
+        first(L) ← P
+        last(L)  ← P
+    else
+        prev(P)       ← last(L)
+        next(last(L)) ← P
+        last(L)       ← P
+    { endif }
+```
+
+**Insert After**
+
+```text
+Procedure insertAfter(I/O L : List, I P : address, I cari : infotype)
+Kamus Lokal
+    prec : address
+Algoritma
+    if (first(L) = Null) and (last(L) = Null) then
+        first(L) ← P
+        last(L)  ← P
+    else
+        prec ← first(L)
+        while (info(prec) ≠ cari) and (next(prec) ≠ Null) do
+            prec ← next(prec)
+        { endwhile }
+        if (info(prec) = cari) then
+            next(P)    ← next(prec)
+            prev(P)    ← prec
+            if (next(prec) ≠ Null) then
+                prev(next(prec)) ← P
+            else
+                last(L) ← P
+            { endif }
+            next(prec) ← P
+        { endif }
+    { endif }
+```
+
+**Delete First**
+
+```text
+Procedure deleteFirst(I/O L : List, O P : address)
+Algoritma
+    if (first(L) = Null) and (last(L) = Null) then
+        output("List Kosong")
+    else
+        P ← first(L)
+        if (first(L) = last(L)) then
+            first(L) ← Null
+            last(L)  ← Null
+        else
+            first(L)       ← next(P)
+            next(P)        ← Null
+            prev(first(L)) ← Null
+        { endif }
+    { endif }
+```
+
+**Delete Last**
+
+```text
+Procedure deleteLast(I/O L : List, O P : address)
+Algoritma
+    if (first(L) = Null) and (last(L) = Null) then
+        output("List Kosong")
+    else
+        P ← last(L)
+        if (first(L) = last(L)) then
+            first(L) ← Null
+            last(L)  ← Null
+        else
+            last(L)       ← prev(P)
+            prev(P)       ← Null
+            next(last(L)) ← Null
+        { endif }
+    { endif }
+```
+
+**Delete After** (menghapus elemen yang berisi nilai `cari`)
+
+```text
+Procedure deleteAfter(I/O L : List, O P : address, I cari : infotype)
+Kamus Lokal
+    prec : address
+Algoritma
+    P ← first(L)
+    while (P ≠ Null) and (info(P) ≠ cari) do
+        P ← next(P)
+    { endwhile }
+    if (P = Null) then
+        output("Data tidak ditemukan")
+    else if (P = first(L)) then
+        deleteFirst(L, P)
+    else if (P = last(L)) then
+        deleteLast(L, P)
+    else
+        prec ← prev(P)
+        next(prec)       ← next(P)
+        prev(next(P))    ← prec
+        next(P) ← Null
+        prev(P) ← Null
+    { endif }
+```
+
+## 6.3 Pelaksanaan Praktikum
+
+### a. Header (`doubleList.h`)
+
+```cpp
+#ifndef DOUBLELIST_H_INCLUDED
+#define DOUBLELIST_H_INCLUDED
+
+typedef struct ElmDouble *address;
+
+struct ElmDouble {
+    int info;
+    address next;
+    address prev;
+};
+
+struct DoubleList {
+    address first;
+    address last;
+};
+
+void createList(DoubleList &l);
+address createElm(int isi);
+
+void insertFirst(DoubleList &l, address p);
+void insertLast(DoubleList &l, address p);
+void insertAfter(DoubleList &l, address p, int cari);
+
+// p diisi alamat elemen yang dilepas dari list (NULL jika tidak ada)
+void deleteFirst(DoubleList &l, address &p);
+void deleteLast(DoubleList &l, address &p);
+void deleteAfter(DoubleList &l, address &p, int cari);
+
+address searching(DoubleList l, int x);
+void view(DoubleList l);
+
+#endif // DOUBLELIST_H_INCLUDED
+```
+
+### b. Source (`doubleList.cpp`)
+
+```cpp
+#include "doubleList.h"
+#include <iostream>
+
+using namespace std;
+
+void createList(DoubleList &l) {
+    l.first = NULL;
+    l.last = NULL;
+}
+
+address createElm(int isi) {
+    address p = new ElmDouble;
+    p->info = isi;
+    p->next = NULL;
+    p->prev = NULL;
+    return p;
+}
+
+void insertFirst(DoubleList &l, address p) {
+    if (l.first == NULL && l.last == NULL) {
+        l.first = p;
+        l.last = p;
+    } else {
+        p->next = l.first;
+        l.first->prev = p;
+        l.first = p;
+    }
+}
+
+void insertLast(DoubleList &l, address p) {
+    if (l.first == NULL && l.last == NULL) {
+        l.first = p;
+        l.last = p;
+    } else {
+        p->prev = l.last;
+        l.last->next = p;
+        l.last = p;
+    }
+}
+
+// menyisipkan p setelah elemen yang berisi nilai "cari"
+void insertAfter(DoubleList &l, address p, int cari) {
+    address q = searching(l, cari);
+    if (q == NULL) {
+        cout << "Elemen " << cari << " tidak ditemukan" << endl;
+        delete p;
+    } else if (q == l.last) {
+        insertLast(l, p);
+    } else {
+        p->next = q->next;
+        p->prev = q;
+        q->next->prev = p;
+        q->next = p;
+    }
+}
+
+void deleteFirst(DoubleList &l, address &p) {
+    p = NULL;
+    if (l.first != NULL) {
+        p = l.first;
+        if (l.first == l.last) {
+            l.first = NULL;
+            l.last = NULL;
+        } else {
+            l.first = p->next;
+            p->next = NULL;
+            l.first->prev = NULL;
+        }
+    }
+}
+
+void deleteLast(DoubleList &l, address &p) {
+    p = NULL;
+    if (l.last != NULL) {
+        p = l.last;
+        if (l.first == l.last) {
+            l.first = NULL;
+            l.last = NULL;
+        } else {
+            l.last = p->prev;
+            p->prev = NULL;
+            l.last->next = NULL;
+        }
+    }
+}
+
+// melepas elemen yang berisi nilai "cari"
+void deleteAfter(DoubleList &l, address &p, int cari) {
+    p = searching(l, cari);
+    if (p == NULL) return;                 // tidak ditemukan
+    if (p == l.first) {
+        deleteFirst(l, p);
+    } else if (p == l.last) {
+        deleteLast(l, p);
+    } else {
+        p->prev->next = p->next;
+        p->next->prev = p->prev;
+        p->next = NULL;
+        p->prev = NULL;
+    }
+}
+
+address searching(DoubleList l, int x) {
+    address p = l.first;
+    while (p != NULL && p->info != x) {
+        p = p->next;
+    }
+    return p;
+}
+
+void view(DoubleList l) {
+    cout << "Isi list : ";
+    if (l.first == NULL) {
+        cout << "[ ]";
+    } else {
+        for (address p = l.first; p != NULL; p = p->next) {
+            cout << "[" << p->info << "]";
+        }
+    }
+    cout << endl;
+}
+```
+
+### c. Program utama (`main.cpp`)
+
+Parameter `address &p` pada prosedur *delete* berisi alamat elemen yang dilepas, atau `NULL` bila tidak ada.
+Karena itu `main` selalu memeriksa `p != NULL` sebelum memakainya, lalu membebaskan memorinya dengan `delete p`.
+
+```cpp
+#include <iostream>
+#include "doubleList.h"
+
+using namespace std;
+
+int main() {
+    DoubleList l;
+    createList(l);
+    int isi, pilihan, cari;
+    address p;
+    bool stop = false;
+
+    while (!stop) {
+        cout << "=========== Program ============" << endl;
+        view(l);
+        cout << "1. Insert First" << endl;
+        cout << "2. Insert Last" << endl;
+        cout << "3. Insert After" << endl;
+        cout << "4. Delete First" << endl;
+        cout << "5. Delete Last" << endl;
+        cout << "6. Delete After" << endl;
+        cout << "7. Keluar" << endl;
+        cout << "Masukkan pilihan anda : ";
+        cin >> pilihan;
+
+        if (pilihan == 1) {
+            cout << "Masukkan angka : ";
+            cin >> isi;
+            insertFirst(l, createElm(isi));
+        } else if (pilihan == 2) {
+            cout << "Masukkan angka : ";
+            cin >> isi;
+            insertLast(l, createElm(isi));
+        } else if (pilihan == 3) {
+            cout << "Masukkan angka : ";
+            cin >> isi;
+            cout << "Masukkan angka sebelumnya : ";
+            cin >> cari;
+            insertAfter(l, createElm(isi), cari);
+        } else if (pilihan == 4) {
+            deleteFirst(l, p);
+            if (p != NULL) {
+                cout << "Angka " << p->info << " dihapus" << endl;
+                delete p;
+            } else {
+                cout << "List kosong" << endl;
+            }
+        } else if (pilihan == 5) {
+            deleteLast(l, p);
+            if (p != NULL) {
+                cout << "Angka " << p->info << " dihapus" << endl;
+                delete p;
+            } else {
+                cout << "List kosong" << endl;
+            }
+        } else if (pilihan == 6) {
+            cout << "Masukkan angka yang akan dihapus : ";
+            cin >> cari;
+            deleteAfter(l, p, cari);
+            if (p != NULL) {
+                cout << "Angka " << p->info << " dihapus" << endl;
+                delete p;
+            } else {
+                cout << "Data yang dicari tidak ada" << endl;
+            }
+        } else if (pilihan == 7) {
+            stop = true;
+        }
+        cout << endl;
+    }
+    return 0;
+}
+```
+
+## 6.4 Latihan Soal
+
+Buatlah program untuk mendata **Nama dan NIM** mahasiswa menggunakan **Double Linked List** dan **tipe data bentukan**.
+
+Menu program:
+
+```text
+==DATA MAHASISWA==
+
+1.Insert First
+2.Insert Last
+3.Insert After
+4.Delete First
+5.Delete Last
+6.Delete After
+7.View Data
+8.Keluar
+Masukkan pilihan :
+```
+
+## 6.5 Tugas Rumah
+
+Buatlah program untuk mendata **tinggi badan**. Tampilan dikreasikan sendiri; menu mengikuti daftar berikut:
+
+```text
+==Program Pendataan Tinggi Badan==
+
+1.Insert First
+2.Insert Last
+3.Insert After
+4.Delete First
+5.Delete Last
+6.Delete After
+7.Update Data
+8.Data Tertinggi
+9.Tinggi Rata-rata
+10.Keluar
+Masukkan pilihan :
+```
+
+## 6.6 Tugas Pendahuluan
+
+**Riwayat Browser: Back, Forward, dan Batas Riwayat**
+
+Buat simulasi riwayat halaman browser memakai **double linked list**:
+
+- `buka(url)` — membuka halaman baru. Jika sebelumnya pengguna sudah menekan *back*, seluruh riwayat *forward* **dihapus**.
+- `back()` dan `forward()` — berpindah halaman bila memungkinkan.
+- Riwayat dibatasi **10 halaman**: halaman paling lama otomatis dihapus.
+- `tampilkan()` — menampilkan riwayat dan menandai halaman yang sedang aktif.
