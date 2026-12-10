@@ -179,6 +179,97 @@ Algoritma
     { endif }
 ```
 
+### Ilustrasi operasi insert dan delete
+
+Notasi `[10]` adalah satu simpul dengan `info` = 10. Tanda `<-->` berarti simpul saling menunjuk lewat `next` dan `prev`. Pada fungsi delete di modul ini, node tidak dihapus dari memori, tetapi dilepas dari list dan alamatnya dikembalikan lewat `p`.
+
+**insertFirst(l, p)  —  menyisipkan node p di awal list**
+
+```text
+Sebelum:   first --> [10] <--> [20] <-- last        p --> [ 5]
+
+Langkah:   1. p->next = l.first          (p menunjuk node 10)
+           2. l.first->prev = p          (node 10 menunjuk balik ke p)
+           3. l.first = p                (first berpindah ke p)
+
+Sesudah:   first --> [ 5] <--> [10] <--> [20] <-- last
+```
+
+**insertLast(l, p)  —  menyisipkan node p di akhir list**
+
+```text
+Sebelum:   first --> [10] <--> [20] <-- last        p --> [30]
+
+Langkah:   1. p->prev = l.last           (p menunjuk node 20)
+           2. l.last->next = p           (node 20 menunjuk p)
+           3. l.last = p                 (last berpindah ke p)
+
+Sesudah:   first --> [10] <--> [20] <--> [30] <-- last
+
+Karena ada penunjuk last, tidak perlu menelusuri list dari awal.
+```
+
+**insertAfter(l, p, cari)  —  menyisipkan p setelah node bernilai cari (cari = 10)**
+
+```text
+Sebelum:   first --> [10] <--> [30] <-- last        p --> [20]
+
+Langkah:   1. q = searching(l, cari)     (q menunjuk node 10)
+           2. p->next = q->next          (p menunjuk node 30)
+           3. p->prev = q                (p menunjuk balik ke node 10)
+           4. q->next->prev = p          (node 30 menunjuk balik ke p)
+           5. q->next = p                (node 10 menunjuk p)
+
+Sesudah:   first --> [10] <--> [20] <--> [30] <-- last
+
+Jika q adalah node terakhir, operasi dialihkan ke insertLast.
+```
+
+**deleteFirst(l, p)  —  melepas node pertama**
+
+```text
+Sebelum:   first --> [10] <--> [20] <--> [30] <-- last
+
+Langkah:   1. p = l.first                (p menunjuk node 10)
+           2. l.first = p->next          (first pindah ke node 20)
+           3. p->next = NULL             (node 10 dilepas dari node 20)
+           4. l.first->prev = NULL       (node 20 tidak lagi menunjuk node 10)
+
+Sesudah:   first --> [20] <--> [30] <-- last          p --> [10]
+
+Jika list hanya berisi satu node, first dan last keduanya menjadi NULL.
+```
+
+**deleteLast(l, p)  —  melepas node terakhir**
+
+```text
+Sebelum:   first --> [10] <--> [20] <--> [30] <-- last
+
+Langkah:   1. p = l.last                 (p menunjuk node 30)
+           2. l.last = p->prev           (last pindah ke node 20)
+           3. p->prev = NULL             (node 30 dilepas dari node 20)
+           4. l.last->next = NULL        (node 20 menjadi ujung list)
+
+Sesudah:   first --> [10] <--> [20] <-- last          p --> [30]
+```
+
+**deleteAfter(l, p, cari)  —  melepas node bernilai cari (cari = 20)**
+
+```text
+Sebelum:   first --> [10] <--> [20] <--> [30] <-- last
+
+Langkah:   1. p = searching(l, cari)     (p menunjuk node 20)
+           2. p->prev->next = p->next    (node 10 melompati node 20, menunjuk node 30)
+           3. p->next->prev = p->prev    (node 30 menunjuk balik ke node 10)
+           4. p->next = NULL
+              p->prev = NULL             (node 20 terlepas sepenuhnya)
+
+Sesudah:   first --> [10] <--> [30] <-- last          p --> [20]
+
+Jika node yang dicari adalah first atau last, operasi dialihkan ke
+deleteFirst atau deleteLast.
+```
+
 ## 6.3 Pelaksanaan Praktikum
 
 ### a. Header (`doubleList.h`)
