@@ -270,6 +270,42 @@ Jika node yang dicari adalah first atau last, operasi dialihkan ke
 deleteFirst atau deleteLast.
 ```
 
+### Perbedaan dengan single linked list
+
+Struktur *double linked list* menambah `prev` pada setiap node dan `last` pada list:
+
+```cpp
+// single                          // double
+struct ElmList {                   struct ElmDouble {
+    int info;                          int info;
+    address next;                      address next;
+};                                     address prev;      // tambahan
+struct LinkList {                  };
+    address first;                 struct DoubleList {
+};                                     address first;
+                                       address last;      // tambahan
+                                   };
+```
+
+Dengan `prev` dan `last`, sebagian operasi menjadi lebih singkat, tetapi setiap perubahan harus menjaga **dua arah** penunjuk.
+
+| Operasi | Single linked list | Double linked list |
+|---------|--------------------|--------------------|
+| Mengakses node terakhir | ditelusuri dari `first` sampai `next == NULL` | langsung lewat `l.last` |
+| `insertFirst` | `p->next = first; first = p;` | ditambah `l.first->prev = p;` |
+| `insertLast` | telusuri list, lalu `q->next = p;` | `p->prev = l.last; l.last->next = p; l.last = p;` (tanpa telusuri) |
+| `insertAfter` | 2 penunjuk: `p->next`, `q->next` | 4 penunjuk: `p->next`, `p->prev`, `q->next->prev`, `q->next` |
+| `deleteLast` | cari `prec` (node sebelum terakhir) lewat perulangan | `l.last = p->prev; l.last->next = NULL;` (tanpa telusuri) |
+| `deleteAfter` | cari `prec`, lalu `prec->next = p->next` | tanpa `prec`: `p->prev->next = p->next; p->next->prev = p->prev;` |
+| Kondisi kosong | `first == NULL` | `first` dan `last` keduanya `NULL` |
+| Kondisi satu node | `first->next == NULL` | `first == last` |
+| Penelusuran | hanya maju | maju (`next`) dan mundur (`prev`) |
+| Memori | satu pointer per node | dua pointer per node |
+
+Kesalahan yang paling sering pada *double linked list*: lupa memperbarui `prev`, lupa memperbarui `last`, atau
+mengakses `q->next->prev` ketika `q` adalah node terakhir (`q->next == NULL`). Karena itu `insertAfter` pada
+node terakhir dialihkan ke `insertLast`.
+
 ## 6.3 Pelaksanaan Praktikum
 
 ### a. Header (`doubleList.h`)

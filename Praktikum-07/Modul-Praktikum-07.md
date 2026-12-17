@@ -98,6 +98,74 @@ Panah merah adalah penunjuk `next` yang baru diubah pada langkah tersebut. Kotak
 
 ![Langkah deleteAfter](gambar/p7-deleteAfter.gif)
 
+### Perbedaan single, double, dan circular linked list
+
+Ketiganya memakai konsep node yang sama. Perbedaannya ada pada **penunjuk yang disimpan** dan pada **penanda akhir list**.
+
+| | Single (Praktikum 5) | Double (Praktikum 6) | Circular (Praktikum 7) |
+|---|---|---|---|
+| Penunjuk di node | `next` | `next`, `prev` | `next` |
+| Penunjuk di list | `first` | `first`, `last` | `first` |
+| Akhir list | `next == NULL` | `next == NULL` | `next == first` |
+| List kosong | `first == NULL` | `first` dan `last` `NULL` | `first == NULL` |
+| Satu node | `first->next == NULL` | `first == last` | `first->next == first` |
+| Akses node terakhir | ditelusuri | langsung (`last`) | ditelusuri (`lastElm`) |
+| Bisa mundur | tidak | ya | tidak |
+| Perulangan | `while (p != NULL)` | `while (p != NULL)` | `do { ... } while (p != first)` |
+
+**Perbedaan pada kode.** Yang sama pada ketiganya adalah `createElm` dan `searching`/`view` (selain syarat berhenti).
+Yang berubah ada di bawah ini.
+
+*Perulangan.* Pada *circular*, `while (p != NULL)` tidak pernah berhenti karena tidak ada `NULL` di ujung list:
+
+```cpp
+// single / double                 // circular
+while (p != NULL) {                do {
+    ...                                ...
+    p = p->next;                       p = p->next;
+}                                  } while (p != l.first);
+```
+
+*`insertFirst`.*
+
+```cpp
+// single                    // double                        // circular
+p->next = l.first;           p->next = l.first;               address last = lastElm(l);   // telusuri
+l.first = p;                 l.first->prev = p;               p->next = l.first;
+                             l.first = p;                     last->next = p;
+                                                              l.first = p;
+```
+
+*`insertLast`.*
+
+```cpp
+// single: telusuri sampai q->next == NULL, lalu q->next = p;
+// double: p->prev = l.last;  l.last->next = p;  l.last = p;        (tanpa telusuri)
+// circular: last = lastElm(l);  last->next = p;  p->next = l.first; (p menutup lingkaran)
+```
+
+*`insertAfter`.* Pada *single* dan *circular* cukup dua baris (`p->next = q->next; q->next = p;`). Pada *double*
+ditambah `p->prev = q;` dan `q->next->prev = p;`.
+
+*`deleteFirst`.*
+
+```cpp
+// single:   l.first = p->next;
+// double:   l.first = p->next;  l.first->prev = NULL;
+// circular: l.first = p->next;  last->next = l.first;    (node terakhir ikut diarahkan ke first yang baru)
+```
+
+*`deleteLast`.* Pada *single* dan *circular* dicari dulu `prec` (node sebelum terakhir): `prec->next = NULL` pada
+*single*, tetapi `prec->next = l.first` pada *circular*. Pada *double*: `l.last = p->prev; l.last->next = NULL;`.
+
+*`deleteAfter`.* Pada *single* dan *circular* dicari `prec`, lalu `prec->next = p->next`. Pada *double* tidak perlu
+`prec`: `p->prev->next = p->next; p->next->prev = p->prev;`.
+
+**Ringkasnya:** setiap `NULL` penanda akhir pada *single* diganti `first` pada *circular*, sehingga operasi yang
+mengubah `first` atau node terakhir harus ikut memperbarui penunjuk lingkarannya. *Double* menambah `prev` dan
+`last` agar akses ke node terakhir dan penghapusan tidak perlu penelusuran, dengan konsekuensi penunjuk yang
+dijaga lebih banyak.
+
 ## 7.3 Pelaksanaan Praktikum
 
 ### a. Header (`circularList.h`)
